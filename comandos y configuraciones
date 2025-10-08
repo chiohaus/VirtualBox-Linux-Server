@@ -1,0 +1,212 @@
+COMANDOS BASICOS
+
+sudo shutdown -h now         -APAGAR
+
+sudo apt-get x-window-system-core gnome-core     -INSTALAR LINUX
+sudo (permiso de administrador)
+clear
+
+sudo shutdown -h now
+
+______________________________________________________________________
+
+pwd (carpeta donde se encuentra)
+ls -l (muestra el contenido de la carpeta)
+cd / (directorio raíz)
+cd /home/admon
+cd Document
+mkdir tarea (generar carpeta "tarea")
+
+cat >tarea1.txt
+cat >>tarea1.txt
+cat tarea1.txt
+
+rm tarea1.txt (borrar archivo)
+rmdir desarrollo (eliminar directorio, tiene que estar vacio)
+rm -r desarrollo (r significa recursivo, borra los archivos y elimina la carpeta)
+ls -l
+cd ..
+rmdir tarea
+ls-l
+
+
+sudo apt-get upgrade
+sudo apt-get update
+
+HERRAMIENTAS DE RED
+sudo apt-get install iputils-ping
+
+HERRAMIENTAS EDICION
+sudo apt-get install nano
+
+SISTEMA DE SEGURIDAD FIREWALL
+sudo apt-get install ufw
+sudo ufw status (dice inactivo, hay que activarlo)
+sudo ufw enable
+sudo ufw status (activo)
+
+____________________________________________________
+CONVIERTE SISTEMA EN SERVIDOR DE DOMINIO / bind domain name server
+
+sudo apt-get install bind9 bind9utils bind9-doc
+
+sudo systemctl status bind9
+sudo systemctl status named (ambos comandos son para revisar el estado del servicio, debe estar funcionando)
+
+sudo ufw allow bind9 (permisos)
+sudo ufw status
+__________________________________________________
+SERVICIO APACHE
+
+sudo apt-get install -y apache2
+
+sudo systemctl status apache2
+
+VARIANTES PARA FIREWALL
+sudo ufw app list
+
+sudo ufw allow 'Apache Full'  (PERMITIR QUE EL FIREWALL de permisos a apache)
+
+sudo ufw allow http
+
+sudo ufw allow https
+
+sudo ufw status
+
+CONOCER IP DE SERVIDOR
+ip a ---> 10.0.2.15/24
+
+
+ABRIR CMD EN WINDOWS
+ipconfig /all
+
+BUSCAR VIRTUALBOX 192.168.56.1
+MI DIRECCION REAL EN LA RED 172.16.100.66
+
+
+
+ir a firewall de windows
+
+configuración avanzada
+reglas de entrada
+generar una nueva regla
+personalizada
+todos los programas
+tipo de protocolo ICMPv4
+nombre: ICMPv4 para PING
+
+VIRTUALBOX CONFIGURACIONES / RED
+cambiar conexión a "Adaptador solo anfitrión"
+
+
+EN TERMINAL LINUX
+ip a
+
+EN WINDOWS CMD
+ipconfig /all         192.168.56.1
+
+ping 192.168.56.1
+
+en Linux
+ping -c4 192.168.56.1
+
+________________________________________________
+
+Para hacer respaldo
+archivo/exportar servicio virtualizado/terminar (no hacer respaldo)
+
+______________________________________________________
+CONFIGURAR TARJETA DE RED
+
+ENCONTRAR ARCHIVO DE CONFIGURACIÓN DE RED:
+cd /etc/netplan
+
+ls -l
+sudo nano 50-cloud-init.yaml
+
+//cambiar configuración de ip estatica a dinámica
+
+#      dhcp4: true                  (comentar esta linea con #)
+      dhp4: no                      (tiene que haber 6 espacios a la izquierda)
+      addresses: [192.168.56.101/24]
+      routes
+        - to: default                 (8 espacios)
+         via: 192.168.56.1            (10 espacios)
+      nameservers:                    (6 espacios)
+        addreses: [192.168.56.101]    (8 espacios)
+
+CTRL+O       GUARDAR 
+ENTER
+CTRL x       TE SACA DEL ARCHIVO
+
+sudo netplan try
+ENTER
+
+resolvectl (dirección de nombre dominio)
+
+ip r (conocer puerta de enlance)
+
+cd /etc/bind 
+
+HACER COPIAS DE ARCHIVOS
+sudo cp db.127 db.127.copia
+sudo cp db.local db.local.copia
+sudo cp named.conf.local named.conf.copia
+
+sudo systemctl status bind9
+
+sudo nano named.conf.local
+
+zone "prueba.com" IN{
+   type master;
+   file "/etc/bind/db.local";       (3 espacios a la izquierda)
+};
+
+zone "56.168.192.in-addr.arpa"{
+   type master;
+   file "/etc/bind/db.127";
+};
+
+CTRL+O       GUARDAR 
+ENTER
+CTRL x       TE SACA DEL ARCHIVO
+
+sudo named-checkconf
+_______________________________________
+
+cmd ipconfig /all 
+
+VirtualBox
+ip a                 (192.168.56.101/24)
+resolcectl             192.168.56.101
+ip r                     192.168.56.1
+
+cd /etc/netplan
+ld -l
+sudo nano 50-cloud-init.yaml
+exit
+
+ping -c3 192.168.56.1
+
+cd etc/bind
+sudo nano named.conf.local
+
+sudo nano db.local
+
+named-checkzone prueba.com /etc/bind/db.local
+sudo nano db.127
+
+
+named-checkzone 56.168.192.in-addr.arp /etc/bind/db.local
+sudo nano db.127
+
+sudo systemctl status bind9
+
+sudo systemctl stop bind9
+sudo systemctl start bind9 
+sudo systemctl status bind9
+
+ping prueba.com
+
+ping -c3 prueba.com
+ping -c3 www.prueba.com
